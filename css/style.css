@@ -1,0 +1,216 @@
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+:root{
+    --primary: #127b8e;
+    --muted: #6b7280;
+    --sidebar: rgb(42, 103, 147);
+    --sidebar-hover: #5F9EA0;
+    --icon-hover: #6b7280;
+    --text-dark: #0f3b57;
+    --alert-bg: #ffe6e6;
+    --alert-text: #a10000;
+}
+.header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: var(--primary);
+    color: #fff;
+    height: 7vh;
+}
+.u-name{
+    font-size: 20px;
+    padding-left: 17px;
+}
+.u-name b{
+    color: var(--primary);
+}
+.header i{
+    font-size: 30px;
+    cursor: pointer;
+    color: #fff;
+}
+.header i:hover{
+    color: var(--icon-hover);
+}
+.user-p{
+    text-align:center;
+    padding-left: 10px;
+    padding-top: 25px;
+}
+.user-p img{
+    width: 100px;
+    border-radius: 50%;
+}
+.user-p h4{
+    color: #ccc;
+    padding: 5px 0;
+}
+.side-bar{
+    width: 210px;
+    background: var(--sidebar);
+    min-height: 100vh;
+    transition: 500ms width;
+}
+.body{
+    display: flex;
+}
+.side-bar ul{
+    margin-top: 20px;
+    list-style: none;
+}
+.side-bar ul li{
+    font-size: 16px;
+    padding: 15px 0px;
+    padding-left: 20px;
+    transition: 500ms background;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.side-bar ul li:hover{
+    background: var(--sidebar-hover);
+}
+.side-bar ul li a{
+    text-decoration: none;
+    color: #eee;
+    cursor: pointer;
+    letter-spacing: 1px;
+}
+.side-bar ul li a i{
+    display: inline-block;
+    padding-right: 10px;
+    font-size: 23px;
+}
+#navbtn{
+    display: inline-block;
+    margin-left: 70px;
+    font-size: 20px;
+    transition: 500ms color;
+}
+#checkbox{
+    display: none;
+}
+#checkbox:checked ~  .body .side-bar{
+    width: 60px;
+}
+#checkbox:checked ~ .body .side-bar .user-p{
+    visibility: hidden;
+}
+#checkbox:checked ~ .body .side-bar a span{
+    display: none ;
+}
+
+/* Style login form */
+.login-body{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Login card */
+.login-card{
+    background: linear-gradient(135deg,#ffffff 0%,#f3f6fb 100%);
+    width: 360px;
+    padding: 28px 32px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(16,30,115,0.12);
+    text-align: center;
+}
+.login-card h2{
+    margin-bottom: 12px;
+    color: var(--text-dark);
+}
+.login-card .alert{
+    background: var(--alert-bg);
+    color: var(--alert-text);
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+.input-group{
+    text-align: left;
+    margin-bottom: 12px;
+}
+.input-group label{
+    display: block;
+    font-size: 13px;
+    color: #33475b;
+    margin-bottom: 6px;
+}
+.input-group input{
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dfe7ef;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+.input-group input:focus{
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(18,123,142,0.06);
+}
+
+/* Focus-visible improvements for keyboard users */
+.input-group input:focus-visible{
+    box-shadow: 0 0 0 4px rgba(18,123,142,0.15);
+}
+.side-bar ul li a:focus-visible{
+    outline: 3px solid rgba(255,255,255,0.12);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+.btn{
+    display: inline-block;
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+.btn:focus{outline: 3px solid rgba(18,123,142,0.2); outline-offset: 2px}
+.btn:hover{opacity:0.95}
+.small{
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Responsive tweaks */
+@media (max-width: 720px){
+    .body{flex-direction: column}
+    .side-bar{width:100%;min-height:auto}
+    #navbtn{margin-left:10px}
+    .login-card{width:90%;padding:20px}
+}
+
+/* Skip-link for keyboard users (requires an anchor in HTML) */
+.skip-link{
+    position: absolute;
+    left: -9999px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+.skip-link:focus,
+.skip-link:active{
+    position: static;
+    left: 0;
+    width: auto;
+    height: auto;
+    padding: 8px 12px;
+    background: #000;
+    color: #fff;
+    z-index: 1000;
+}
