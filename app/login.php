@@ -1,69 +1,48 @@
 <?php
-session_start();
-if(isset($_POST['user_name']) && isset($_POST['password'])){
-    include "../config.php";
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
-    }
+declare(strict_types=1);
 
-    function validate_input($data){
-        $data = trim($data);
-        $data = stripslashes($data);
-        $data = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
-        return $data;
-    }
+require_once __DIR__ . '/../inc/auth.php';
 
-    $user_name = validate_input($_POST['user_name']);
-    $password = validate_input($_POST['password']);
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
 
-    if(empty($user_name)){
-        $em = "The user name is required";
-        header("Location: ../login.php?error=".urlencode($em));
-        exit();
-    }elseif(empty($password)){
-        $em = "The password is required";
-        header("Location: ../login.php?error=".urlencode($em));
-        exit();
-    }else{
-        $sql = "SELECT * FROM users WHERE username = ?";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([$user_name]);
-
-        if($stmt->rowCount() == 1){
-            $user = $stmt->fetch(PDO::FETCH_ASSOC);
-            $usernameDb = $user['username'];
-            $passwordDb = isset($user['password']) ? $user['password'] : (isset($user['pasword']) ? $user['pasword'] : '');
-            $role = isset($user['role']) ? $user['role'] : '';
-            $id = isset($user['id']) ? $user['id'] : null;
-
-            if($user_name === $usernameDb && $passwordDb !== ''){
-                if(password_verify($password, $passwordDb)){
-                    session_regenerate_id(true);
-                    $_SESSION['role'] = $role;
-                    $_SESSION['id'] = $id;
-                    $_SESSION['user_id'] = $id;
-                    $_SESSION['username'] = $usernameDb;
-                    header("Location: ../index.php");
-                    exit();
-                }else{
-                    $em = "Incorrect username or password";
-                    header("Location: ../login.php?error=".urlencode($em));
-                    exit();
-                }
-            }else{
-                $em = "Incorrect username or password";
-                header("Location: ../login.php?error=".urlencode($em));
-                exit();
-            }
-        }else{
-            $em = "Incorrect username or password";
-            header("Location: ../login.php?error=".urlencode($em));
-            exit();
-        }
-    }
-
-}else{
-    $em = "Unknown error occured";
-    header("Location: ../login.php?error=".urlencode($em));
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ../login.php');
     exit();
 }
+
+$username = trim((string) ($_POST['user_name'] ?? ''));
+$password = (string) ($_POST['password'] ?? '');
+
+if ($username === '' || $password === '') {
+    header('Location: ../login.php?error=' . urlencode('Identifiants requis'));
+    exit();
+}
+
+$stmt = $pdo->prepare('SELECT id, full_name, username, password, role, status, email_verified_at FROM users WHERE username = ? OR email = ? LIMIT 1');
+$stmt->execute([$username, $username]);
+$user = $stmt->fetch();
+
+if (!$user || !password_verify($password, $user['password'])) {
+    header('Location: ../login.php?error=' . urlencode('Nom utilisateur ou mot de passe incorrect'));
+    exit();
+}
+
+if (($user['status'] ?? 'active') !== 'active') {
+    header('Location: ../login.php?error=' . urlencode('Compte desactive'));
+    exit();
+}
+
+session_regenerate_id(true);
+$_SESSION['id'] = (int) $user['id'];
+$_SESSION['user_id'] = (int) $user['id'];
+$_SESSION['username'] = $user['username'];
+$_SESSION['full_name'] = $user['full_name'];
+$_SESSION['role'] = $user['role'];
+
+$pdo->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([(int) $user['id']]);
+log_activity($pdo, 's est connecte', 'auth', (int) $user['id']);
+
+header('Location: ../index.php');
+exit();
